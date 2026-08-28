@@ -1,0 +1,250 @@
+/* Overlay covers entire viewport */
+.project-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  animation: modalFadeIn 0.3s ease;
+}
+
+/* Dark backdrop */
+.project-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* Scrollable container for slides */
+.project-modal-container {
+  position: relative;
+  width: 65%;
+  max-width: 900px;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 1;
+  animation: modalSlideUp 0.4s ease;
+}
+
+/* Custom scrollbar */
+.project-modal-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.project-modal-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.project-modal-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+}
+
+.project-modal-container::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+/* Firefox scrollbar */
+.project-modal-container {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+/* Content area — no gaps between slides */
+.project-modal-content {
+  display: flex;
+  flex-direction: column;
+  line-height: 0;
+}
+
+/* Slide wrapper for progressive loading */
+.project-modal-slide-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 200px;
+}
+
+/* Each slide fills the modal width */
+.project-modal-slide {
+  width: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.project-modal-slide-wrapper.loaded .project-modal-slide {
+  opacity: 1;
+}
+
+/* Skeleton loader for images */
+.slide-skeleton {
+  position: absolute;
+  inset: 0;
+  background: #1a1a1a;
+  overflow: hidden;
+}
+
+.slide-skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Hide skeleton when loaded */
+.project-modal-slide-wrapper.loaded .slide-skeleton {
+  display: none;
+}
+
+/* Modal loading indicator */
+.modal-loading-indicator {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+}
+
+.modal-spinner {
+  width: 40px;
+  height: 40px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Hide container until ready */
+.project-modal-container {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.project-modal-container.ready {
+  opacity: 1;
+}
+
+/* Close button */
+.project-modal-close {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  color: var(--color-text-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, transform 0.2s ease;
+}
+
+.project-modal-close:hover {
+  border-color: #fff;
+  transform: scale(1.1);
+}
+
+/* Animations */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tablet */
+@media (max-width: 991.98px) {
+  .project-modal-container {
+    width: 80%;
+  }
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+  .project-modal-container {
+    width: 100%;
+  }
+}
+
+/* Scroll hint */
+.modal-scroll-hint {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  opacity: 1;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.modal-scroll-hint.hidden {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+.modal-scroll-hint-text {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.modal-scroll-hint-arrow {
+  color: rgba(255, 255, 255, 0.9);
+  animation: bounceDown 1.5s ease-in-out infinite;
+}
+
+@keyframes bounceDown {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}

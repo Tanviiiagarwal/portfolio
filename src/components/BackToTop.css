@@ -1,0 +1,159 @@
+.radial-nav {
+  position: fixed;
+  bottom: 36px;
+  right: 36px;
+  z-index: 900;
+  width: 54px;
+  height: 54px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.radial-nav.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Main toggle button */
+.radial-btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  background: rgba(15, 15, 15, 0.9);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: border-color 0.3s ease, transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+}
+
+.radial-btn:hover {
+  border-color: rgba(255, 255, 255, 0.8);
+  transform: scale(1.08);
+}
+
+.radial-btn.active {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
+  transform: rotate(180deg);
+}
+
+/* Radial items — fan out to the LEFT in a semi-circle */
+.radial-item {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 15, 15, 0.9);
+  backdrop-filter: blur(14px);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 5;
+  /* Start at center of main button */
+  top: 9px;
+  left: 9px;
+  transform: scale(0) translate(0, 0);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.3s ease,
+              border-color 0.3s ease,
+              background 0.3s ease;
+  transition-delay: var(--delay);
+}
+
+/* When open, position using angle on a left semi-circle arc */
+.radial-item.open {
+  opacity: 1;
+  transform: scale(1) translate(
+    calc(cos(var(--angle)) * 58px),
+    calc(sin(var(--angle)) * 58px)
+  );
+}
+
+.radial-item:hover {
+  border-color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  transform: scale(1.15) translate(
+    calc(cos(var(--angle)) * 58px),
+    calc(sin(var(--angle)) * 58px)
+  );
+}
+
+/* Custom tooltip */
+.radial-tooltip {
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%) scale(0.8);
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #000;
+  font-size: 0.65rem;
+  font-weight: 500;
+  font-family: var(--font-body);
+  letter-spacing: 0.02em;
+  border-radius: 4px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.radial-tooltip::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.95);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+.radial-item:hover .radial-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@media (max-width: 575.98px) {
+  .radial-nav {
+    bottom: 24px;
+    right: 24px;
+    width: 48px;
+    height: 48px;
+  }
+
+  .radial-btn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .radial-item {
+    width: 38px;
+    height: 38px;
+    top: 5px;
+    left: 5px;
+  }
+
+  .radial-item.open {
+    transform: scale(1) translate(
+      calc(cos(var(--angle)) * 60px),
+      calc(sin(var(--angle)) * 60px)
+    );
+  }
+}

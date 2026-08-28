@@ -1,0 +1,432 @@
+.projects-section {
+  padding: 80px 48px 100px;
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--color-border);
+}
+
+.projects-section::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 48px;
+  width: 60px;
+  height: 1px;
+  background: var(--color-text-primary);
+}
+
+.projects-header {
+  margin-bottom: 40px;
+}
+
+.section-title-label {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+/* Categories container */
+.projects-categories {
+  padding-left: 400px;
+}
+
+/* Category */
+.projects-category {
+  margin-bottom: 80px;
+}
+
+.projects-category:last-child {
+  margin-bottom: 0;
+}
+
+.projects-category-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--color-label);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.projects-category-desc {
+  font-size: 0.82rem;
+  line-height: 1.7;
+  color: var(--color-text-secondary);
+  margin-bottom: 48px;
+}
+
+/* Grid */
+.projects-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+}
+
+/* Card */
+.project-card {
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-2px);
+}
+
+.project-img-wrap {
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1a1a1a;
+  margin-bottom: 10px;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.4s ease,
+              border-color 0.4s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.project-card:hover .project-img-wrap {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 20px 60px rgba(255, 255, 255, 0.08),
+              0 0 0 1px rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.project-card:hover .project-img {
+  filter: brightness(1.1);
+}
+
+.project-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.4s ease;
+}
+
+.project-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin-bottom: 2px;
+  transition: color 0.3s ease;
+}
+
+.project-card:hover .project-title {
+  color: #ffffff;
+}
+
+.project-subtitle {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+  margin: 0;
+  transition: color 0.3s ease;
+}
+
+.project-card:hover .project-subtitle {
+  color: var(--color-text-secondary);
+}
+
+/* Button */
+.btn-pill-dark {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 1px solid #333;
+  border-radius: 24px;
+  color: var(--color-text-primary);
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.btn-pill-dark:hover {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .projects-categories {
+    padding-left: 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .projects-section {
+    padding: 60px 24px 80px;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .projects-section {
+    padding: 50px 16px 60px;
+  }
+}
+
+/* ===== Magazine Showcase ===== */
+.magazine-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-top: 100px;
+  padding-top: 80px;
+  border-top: 1px solid var(--color-border);
+  position: relative;
+}
+
+.magazine-showcase::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 60px;
+  height: 1px;
+  background: var(--color-text-primary);
+}
+
+.magazine-showcase-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.magazine-showcase-title {
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.magazine-showcase-desc {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+  margin: 0 0 12px 0;
+  max-width: 420px;
+}
+
+/* Magazine CTA Button */
+.magazine-showcase-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 28px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 50px;
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  width: fit-content;
+  position: relative;
+  overflow: hidden;
+}
+
+.magazine-showcase-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-text-primary);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+.magazine-showcase-btn:hover::before {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.magazine-btn-text,
+.magazine-btn-icon {
+  position: relative;
+  z-index: 1;
+  transition: color 0.4s ease;
+}
+
+.magazine-showcase-btn:hover .magazine-btn-text,
+.magazine-showcase-btn:hover .magazine-btn-icon {
+  color: var(--color-bg);
+}
+
+.magazine-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.magazine-btn-icon svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.3s ease;
+}
+
+.magazine-showcase-btn:hover .magazine-btn-icon svg {
+  transform: translateX(4px);
+}
+
+/* Magazine Cover Preview */
+.magazine-showcase-preview {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.magazine-cover-wrap {
+  position: relative;
+  width: 280px;
+  aspect-ratio: 969 / 1256;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(255, 255, 255, 0.05);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.5s ease;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
+}
+
+.magazine-showcase-preview:hover .magazine-cover-wrap {
+  transform: perspective(1000px) rotateY(-12deg) rotateX(3deg) translateY(-8px);
+  box-shadow: 
+    30px 30px 60px -20px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 80px rgba(255, 255, 255, 0.05);
+}
+
+.magazine-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter 0.4s ease;
+}
+
+.magazine-showcase-preview:hover .magazine-cover-img {
+  filter: brightness(1.05);
+}
+
+/* Shine effect on cover */
+.magazine-cover-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    transparent 40%,
+    rgba(255, 255, 255, 0.1) 45%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.1) 55%,
+    transparent 60%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease, transform 0.6s ease;
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+.magazine-showcase-preview:hover .magazine-cover-shine {
+  opacity: 1;
+  transform: translateX(100%);
+}
+
+/* Page count badge */
+.magazine-page-hint {
+  position: absolute;
+  bottom: -12px;
+  right: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+}
+
+.magazine-showcase-preview:hover .magazine-page-hint {
+  border-color: rgba(255, 255, 255, 0.2);
+  color: var(--color-text-primary);
+}
+
+/* Responsive */
+@media (max-width: 991.98px) {
+  .magazine-showcase {
+    grid-template-columns: 1fr;
+    gap: 50px;
+    text-align: center;
+  }
+
+  .magazine-showcase-content {
+    align-items: center;
+  }
+
+  .magazine-showcase-desc {
+    max-width: 500px;
+  }
+
+  .magazine-showcase::before {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 767.98px) {
+  .magazine-showcase {
+    margin-top: 70px;
+    padding-top: 60px;
+    gap: 40px;
+  }
+
+  .magazine-showcase-title {
+    font-size: 1.8rem;
+  }
+
+  .magazine-cover-wrap {
+    width: 220px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .magazine-showcase {
+    margin-top: 50px;
+    padding-top: 50px;
+  }
+
+  .magazine-showcase-title {
+    font-size: 1.5rem;
+  }
+
+  .magazine-showcase-desc {
+    font-size: 0.82rem;
+  }
+
+  .magazine-showcase-btn {
+    padding: 12px 24px;
+    font-size: 0.82rem;
+  }
+
+  .magazine-cover-wrap {
+    width: 180px;
+    transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+  }
+
+  .magazine-showcase-preview:hover .magazine-cover-wrap {
+    transform: perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(-6px);
+  }
+}

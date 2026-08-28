@@ -1,0 +1,950 @@
+/* ===== Magazine Overlay ===== */
+.magazine-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: magazineFadeIn 0.4s ease;
+}
+
+.magazine-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+@keyframes magazineFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ===== Header ===== */
+.magazine-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2010;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.magazine-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.magazine-page-indicator {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.magazine-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--color-text-primary);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease, transform 0.2s ease;
+}
+
+.magazine-close:hover {
+  border-color: #fff;
+  transform: scale(1.1);
+}
+
+/* ===== Book Container ===== */
+.magazine-container {
+  position: relative;
+  z-index: 2001;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2500px;
+  padding: 70px 40px 110px;
+  box-sizing: border-box;
+}
+
+.magazine-book {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(5deg);
+  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+  
+  /* 
+   * Open book spread: 2 pages side by side
+   * Single page aspect ratio: 969/1256 (portrait)
+   * Open spread aspect ratio: (969*2)/1256 = 1938/1256 ≈ 1.543 (landscape)
+   * 
+   * Use min() to pick whichever constraint is smaller:
+   * - Width-constrained: 90vw (leaves 5vw padding each side)
+   * - Height-constrained: calculate width from available height
+   */
+  --available-height: calc(100vh - 180px); /* viewport minus header/nav/padding */
+  --spread-ratio: calc(1938 / 1256); /* ~1.543 */
+  --width-from-height: calc(var(--available-height) * var(--spread-ratio));
+  
+  width: min(90vw, var(--width-from-height));
+  aspect-ratio: 1938 / 1256;
+}
+
+/* Closed state - book is centered showing just the cover (single page) */
+.magazine-book.closed {
+  /* Single page aspect ratio: 969/1256 (portrait) */
+  --page-ratio: calc(969 / 1256); /* ~0.771 */
+  --closed-width-from-height: calc(var(--available-height) * var(--page-ratio));
+  
+  width: min(45vw, var(--closed-width-from-height));
+  aspect-ratio: 969 / 1256;
+}
+
+/* When closed, pages should be positioned from center */
+.magazine-book.closed .magazine-page {
+  left: 0;
+  width: 100%;
+}
+
+.magazine-book.closed .page-face {
+  border-radius: 8px;
+}
+
+/* Book spine/binding effect */
+.book-spine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  transform: translateX(-50%) rotateY(90deg) translateZ(15px);
+  background: linear-gradient(
+    to right,
+    #1a1a1a 0%,
+    #2a2a2a 20%,
+    #1a1a1a 50%,
+    #2a2a2a 80%,
+    #1a1a1a 100%
+  );
+  box-shadow: 
+    inset 0 0 20px rgba(0, 0, 0, 0.5),
+    0 0 15px rgba(0, 0, 0, 0.3);
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+
+/* Hide spine when book is closed */
+.magazine-book.closed .book-spine {
+  opacity: 0;
+}
+
+.book-pages {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+/* When closed, center the pages container */
+.magazine-book.closed .book-pages {
+  transform: translateX(0);
+}
+
+/* ===== Page Styles ===== */
+.magazine-page {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+  cursor: pointer;
+  z-index: var(--z-index);
+}
+
+.magazine-page.flipped {
+  transform: rotateY(-180deg);
+  z-index: calc(var(--z-index) + 100);
+}
+
+/* Page faces */
+.page-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  overflow: hidden;
+  border-radius: 0 8px 8px 0;
+  background: #141414;
+  box-shadow: 
+    0 0 30px rgba(0, 0, 0, 0.3),
+    inset 0 0 80px rgba(0, 0, 0, 0.1);
+}
+
+.page-front {
+  transform: rotateY(0deg);
+}
+
+.page-back {
+  transform: rotateY(180deg);
+  border-radius: 8px 0 0 8px;
+}
+
+/* Page content */
+.page-content {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.page-content img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Empty page styling */
+.magazine-empty-page {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.magazine-empty-page::after {
+  content: '';
+  width: 60%;
+  height: 60%;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 20px,
+    rgba(255, 255, 255, 0.02) 20px,
+    rgba(255, 255, 255, 0.02) 21px
+  );
+}
+
+/* ===== Lazy Loading Image Styles ===== */
+.magazine-page-image-wrapper {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.magazine-page-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.magazine-page-image-wrapper.loaded .magazine-page-image {
+  opacity: 1;
+}
+
+/* Loading skeleton */
+.magazine-page-skeleton {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.magazine-skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    transparent 100%
+  );
+  animation: magazineShimmer 1.5s infinite;
+}
+
+@keyframes magazineShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.magazine-page-image-wrapper.loaded .magazine-page-skeleton {
+  display: none;
+}
+
+/* Page shadow effect during flip */
+.page-shadow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.15) 0%,
+    transparent 15%,
+    transparent 85%,
+    rgba(0, 0, 0, 0.1) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.magazine-page:hover .page-shadow,
+.magazine-page.current .page-shadow {
+  opacity: 1;
+}
+
+/* Page corner hint */
+.page-corner-hint {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+}
+
+.page-corner-hint svg {
+  width: 16px;
+  height: 16px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.magazine-page.current:hover .page-corner-hint {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ===== Navigation ===== */
+.magazine-nav {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2010;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(10px);
+  padding: 12px 20px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.magazine-nav-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.magazine-nav-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.magazine-nav-btn:hover:not(:disabled) {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.magazine-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Page dots */
+.magazine-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.magazine-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  padding: 0;
+}
+
+.magazine-dot:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.magazine-dot.active {
+  background: #fff;
+  transform: scale(1.3);
+}
+
+/* ===== Hint ===== */
+.magazine-hint {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2005;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  animation: hintFade 4s ease forwards;
+}
+
+@keyframes hintFade {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== Cover Hint - Click to Open ===== */
+.cover-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: coverHintFadeIn 0.5s ease 0.3s both;
+  pointer-events: none;
+  z-index: 100;
+}
+
+@keyframes coverHintFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Dark overlay on the cover */
+.cover-hint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  animation: overlayPulse 2s ease-in-out infinite;
+}
+
+@keyframes overlayPulse {
+  0%, 100% {
+    background: rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+.cover-hint-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Large animated hand/click icon */
+.cover-hint-hand {
+  width: 64px;
+  height: 64px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  padding: 14px;
+  animation: handPulse 1.5s ease-in-out infinite;
+  box-shadow: 
+    0 0 0 0 rgba(255, 255, 255, 0.4),
+    0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.cover-hint-hand svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+@keyframes handPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 
+      0 0 0 0 rgba(255, 255, 255, 0.4),
+      0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 
+      0 0 0 20px rgba(255, 255, 255, 0),
+      0 12px 40px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Bold text */
+.cover-hint-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  animation: textGlow 2s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+  0%, 100% {
+    opacity: 0.9;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    opacity: 1;
+    text-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.5),
+      0 0 20px rgba(255, 255, 255, 0.3);
+  }
+}
+
+/* Glowing border around the cover */
+.magazine-book.closed .magazine-page.current {
+  position: relative;
+}
+
+.magazine-book.closed .magazine-page.current::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 12px;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.1),
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.1)
+  );
+  background-size: 300% 300%;
+  animation: borderGlow 3s ease infinite;
+  z-index: -1;
+  opacity: 0.8;
+}
+
+@keyframes borderGlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Corner fold hint */
+.magazine-book.closed .page-corner-hint {
+  display: flex !important;
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  width: 48px;
+  height: 48px;
+  background: rgba(255, 255, 255, 0.2);
+  animation: cornerPulse 1.5s ease-in-out infinite;
+}
+
+.magazine-book.closed .page-corner-hint svg {
+  width: 24px;
+  height: 24px;
+  animation: cornerArrow 1.5s ease-in-out infinite;
+}
+
+@keyframes cornerPulse {
+  0%, 100% {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+  }
+  50% {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.1);
+  }
+}
+
+@keyframes cornerArrow {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+/* ===== Navigation Hints - Left/Right Pages ===== */
+.nav-hint {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 100;
+  animation: navHintFadeInOut 2s ease forwards;
+}
+
+@keyframes navHintFadeInOut {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.nav-hint-left {
+  left: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.nav-hint-right {
+  right: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+/* Semi-transparent overlay */
+.nav-hint::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  animation: navOverlayPulse 2.5s ease-in-out infinite;
+}
+
+.nav-hint-left::before {
+  border-radius: 8px 0 0 8px;
+}
+
+.nav-hint-right::before {
+  border-radius: 0 8px 8px 0;
+}
+
+@keyframes navOverlayPulse {
+  0%, 100% {
+    background: rgba(0, 0, 0, 0.45);
+  }
+  50% {
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+
+.nav-hint-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.nav-hint-icon {
+  width: 56px;
+  height: 56px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  padding: 14px;
+  box-shadow: 
+    0 0 0 0 rgba(255, 255, 255, 0.3),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.nav-hint-icon svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Left arrow animation - points left */
+.nav-hint-left .nav-hint-icon {
+  animation: arrowPulseLeft 1.5s ease-in-out infinite;
+}
+
+@keyframes arrowPulseLeft {
+  0%, 100% {
+    transform: translateX(0) scale(1);
+    box-shadow: 
+      0 0 0 0 rgba(255, 255, 255, 0.3),
+      0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    transform: translateX(-6px) scale(1.05);
+    box-shadow: 
+      0 0 0 15px rgba(255, 255, 255, 0),
+      0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Right arrow animation - points right */
+.nav-hint-right .nav-hint-icon {
+  animation: arrowPulseRight 1.5s ease-in-out infinite;
+}
+
+@keyframes arrowPulseRight {
+  0%, 100% {
+    transform: translateX(0) scale(1);
+    box-shadow: 
+      0 0 0 0 rgba(255, 255, 255, 0.3),
+      0 8px 24px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    transform: translateX(6px) scale(1.05);
+    box-shadow: 
+      0 0 0 15px rgba(255, 255, 255, 0),
+      0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.nav-hint-text {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* Mobile adjustments */
+@media (max-width: 767.98px) {
+  .nav-hint-icon {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+  
+  .nav-hint-text {
+    font-size: 0.8rem;
+  }
+  
+  .nav-hint-content {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .nav-hint-icon {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+  }
+  
+  .nav-hint-text {
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 767.98px) {
+  .cover-hint-hand {
+    width: 52px;
+    height: 52px;
+    padding: 12px;
+  }
+  
+  .cover-hint-text {
+    font-size: 0.95rem;
+  }
+  
+  .cover-hint-arrow {
+    width: 24px;
+    height: 24px;
+    bottom: 15px;
+  }
+  
+  .magazine-book.closed .page-corner-hint {
+    width: 40px;
+    height: 40px;
+  }
+  
+  .magazine-book.closed .page-corner-hint svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .cover-hint-hand {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+  
+  .cover-hint-text {
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+  
+  .cover-hint-arrow {
+    display: none;
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 991.98px) {
+  .magazine-container {
+    padding: 70px 24px 120px;
+  }
+
+  .magazine-book {
+    --available-height: calc(100vh - 190px);
+    width: min(92vw, var(--width-from-height));
+    transform: rotateX(3deg);
+  }
+
+  .magazine-book.closed {
+    width: min(46vw, var(--closed-width-from-height));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .magazine-container {
+    padding: 60px 8px 130px;
+    perspective: 1500px;
+  }
+
+  .magazine-book {
+    --available-height: calc(100vh - 190px);
+    --available-height: calc(100svh - 190px); /* Use svh for mobile browsers */
+    width: min(96vw, var(--width-from-height));
+    transform: rotateX(0deg);
+  }
+
+  .magazine-book.closed {
+    width: min(48vw, var(--closed-width-from-height));
+  }
+
+  .magazine-nav {
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .magazine-nav-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .magazine-dot {
+    width: 6px;
+    height: 6px;
+  }
+
+  .page-corner-hint {
+    display: none;
+  }
+
+  .magazine-hint {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .magazine-header {
+    padding: 12px 16px;
+  }
+
+  .magazine-title {
+    font-size: 0.95rem;
+  }
+
+  .magazine-page-indicator {
+    font-size: 0.75rem;
+  }
+
+  .magazine-close {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .magazine-container {
+    padding: 55px 4px 130px;
+  }
+
+  .magazine-book {
+    --available-height: calc(100svh - 185px);
+    width: min(98vw, var(--width-from-height));
+  }
+
+  .magazine-book.closed {
+    width: min(49vw, var(--closed-width-from-height));
+  }
+}
+
+/* ===== Reduced motion ===== */
+@media (prefers-reduced-motion: reduce) {
+  .magazine-page {
+    transition: transform 0.1s ease;
+  }
+
+  .magazine-overlay {
+    animation: none;
+  }
+
+  .magazine-hint {
+    animation: none;
+    opacity: 0.4;
+  }
+}
